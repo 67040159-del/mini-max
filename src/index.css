@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "IBM Plex Sans Thai", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-navy-deep: #0B122B;
+  --color-indigo-mid: #171842;
+  --color-purple-rich: #2B1A52;
+  --color-card: #FFFFFF;
+  --color-card-subtle: #F3F5FA;
+  --color-ink-dark: #12182B;
+  --color-ink-muted: #525C72;
+  --color-gold: #E5B84B;
+  --color-gold-hover: #F0C962;
+  --color-gold-deep: #8A5D0A;
+  --color-gold-soft: #FEF6DF;
+  --color-success: #0F7A5A;
+  --color-success-soft: #E8F6F0;
+  --color-error: #B42E36;
+  --color-error-soft: #FDEEEF;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #0B122B;
+    color: #FFFFFF;
+  }
+
+  h1, h2, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+.gwc-canvas-bg {
+  background-color: #0B122B;
+  background-image:
+    radial-gradient(ellipse 80% 55% at 15% 10%, rgba(79, 70, 165, 0.34), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 88% 85%, rgba(124, 58, 173, 0.28), transparent 60%),
+    linear-gradient(140deg, #0B122B 0%, #171842 50%, #28194E 100%);
+}
+
+@keyframes gwc-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+@keyframes gwc-pop {
+  0% { transform: scale(0.95); opacity: 0.25; }
+  60% { transform: scale(1.03); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes gwc-fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-gwc-shake {
+  animation: gwc-shake 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-gwc-pop {
+  animation: gwc-pop 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-gwc-fade-up {
+  animation: gwc-fade-up 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-gwc-shake,
+  .animate-gwc-pop,
+  .animate-gwc-fade-up {
+    animation: none !important;
+  }
+}

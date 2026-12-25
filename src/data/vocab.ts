@@ -1,0 +1,477 @@
+import type { VocabEntry } from '../types/game';
+import { CLUES_A_F } from './clues_a_f';
+import { CLUES_G_N } from './clues_g_n';
+import { CLUES_O_Z } from './clues_o_z';
+
+const ALL_CLUES = {
+  ...CLUES_A_F,
+  ...CLUES_G_N,
+  ...CLUES_O_Z,
+};
+
+interface RawEntry {
+  word: string;
+  thaiTranslation: string;
+  note?: string;
+}
+
+/**
+ * Complete vocabulary bank preserving every English word and official Thai translation
+ * exactly as supplied by the user, deduplicated so each 10-word session draws 10 unique words.
+ */
+const RAW_VOCAB: RawEntry[] = [
+  // A
+  { word: 'Ask', thaiTranslation: 'ถาม, ขอร้อง' },
+  { word: 'Answer', thaiTranslation: 'ตอบ, คำตอบ' },
+  { word: 'Arrive', thaiTranslation: 'มาถึง' },
+  { word: 'Always', thaiTranslation: 'เสมอ, ตลอดเวลา' },
+  { word: 'About', thaiTranslation: 'เกี่ยวกับ, ประมาณ' },
+  { word: 'Across', thaiTranslation: 'ข้าม, ทั่ว' },
+  { word: 'Accept', thaiTranslation: 'ยอมรับ' },
+  { word: 'Advice', thaiTranslation: 'คำแนะนำ' },
+  { word: 'Agree', thaiTranslation: 'เห็นด้วย' },
+  { word: 'Area', thaiTranslation: 'พื้นที่, บริเวณ' },
+  { word: 'Angry', thaiTranslation: 'โกรธ' },
+  { word: 'Appetite', thaiTranslation: 'ความอยากอาหาร' },
+  { word: 'Attention', thaiTranslation: 'ความสนใจ' },
+  { word: 'Available', thaiTranslation: 'ว่าง, มีอยู่' },
+  { word: 'Awake', thaiTranslation: 'ตื่น' },
+
+  // B
+  { word: 'Buy', thaiTranslation: 'ซื้อ' },
+  { word: 'Bring', thaiTranslation: 'นำมา, เอามา' },
+  { word: 'Book', thaiTranslation: 'หนังสือ, จอง' },
+  { word: 'Before', thaiTranslation: 'ก่อน' },
+  { word: 'Behind', thaiTranslation: 'ข้างหลัง, ด้านหลัง' },
+  { word: 'Begin', thaiTranslation: 'เริ่มต้น' },
+  { word: 'Break', thaiTranslation: 'แตก, หยุดพัก' },
+  { word: 'Bag', thaiTranslation: 'กระเป๋า' },
+  { word: 'Build', thaiTranslation: 'สร้าง' },
+  { word: 'Busy', thaiTranslation: 'ยุ่ง, ไม่ว่าง' },
+  { word: 'Borrow', thaiTranslation: 'ขอยืม' },
+  { word: 'Business', thaiTranslation: 'ธุรกิจ, กิจธุระ' },
+  { word: 'Breakfast', thaiTranslation: 'อาหารเช้า' },
+  { word: 'Brother', thaiTranslation: 'พี่ชาย/น้องชาย' },
+  { word: 'Believe', thaiTranslation: 'เชื่อ' },
+
+  // C
+  { word: 'Call', thaiTranslation: 'โทร, เรียก' },
+  { word: 'Come', thaiTranslation: 'มา' },
+  { word: 'Can', thaiTranslation: 'สามารถ, กระป๋อง' },
+  { word: 'Clean', thaiTranslation: 'ทำความสะอาด, สะอาด' },
+  { word: 'Close', thaiTranslation: 'ปิด, ใกล้' },
+  { word: 'Change', thaiTranslation: 'เปลี่ยน, การเปลี่ยนแปลง' },
+  { word: 'Check', thaiTranslation: 'ตรวจสอบ' },
+  { word: 'Carry', thaiTranslation: 'แบก, หิ้ว' },
+  { word: 'Choose', thaiTranslation: 'เลือก' },
+  { word: 'Cheap', thaiTranslation: 'ราคาถูก' },
+  { word: 'City', thaiTranslation: 'เมือง' },
+  { word: 'Coffee', thaiTranslation: 'กาแฟ' },
+  { word: 'Conversation', thaiTranslation: 'บทสนทนา' },
+  { word: 'Comfortable', thaiTranslation: 'สบาย, สะดวกสบาย' },
+  { word: 'Customer', thaiTranslation: 'ลูกค้า' },
+
+  // D
+  { word: 'Do', thaiTranslation: 'ทำ' },
+  { word: 'Drink', thaiTranslation: 'ดื่ม, เครื่องดื่ม' },
+  { word: 'Drive', thaiTranslation: 'ขับรถ' },
+  { word: 'Down', thaiTranslation: 'ลง' },
+  { word: 'Day', thaiTranslation: 'วัน' },
+  { word: 'Dinner', thaiTranslation: 'อาหารเย็น' },
+  { word: 'Different', thaiTranslation: 'แตกต่างกัน' },
+  { word: 'Difficult', thaiTranslation: 'ยาก' },
+  { word: 'Direction', thaiTranslation: 'ทิศทาง, คำสั่ง' },
+  { word: 'Discount', thaiTranslation: 'ส่วนลด' },
+  { word: 'Dream', thaiTranslation: 'ฝัน, ความฝัน' },
+  { word: 'Doctor', thaiTranslation: 'หมอ, แพทย์' },
+  { word: 'Doubt', thaiTranslation: 'สงสัย, ความสงสัย' },
+  { word: 'Door', thaiTranslation: 'ประตู' },
+  { word: 'Duty', thaiTranslation: 'หน้าที่' },
+
+  // E
+  { word: 'Eat', thaiTranslation: 'กิน' },
+  { word: 'End', thaiTranslation: 'จบ, จุดสิ้นสุด' },
+  { word: 'Easy', thaiTranslation: 'ง่าย' },
+  { word: 'Early', thaiTranslation: 'แต่เช้า, ก่อนเวลา' },
+  { word: 'Every', thaiTranslation: 'ทุกๆ' },
+  { word: 'Example', thaiTranslation: 'ตัวอย่าง' },
+  { word: 'Excited', thaiTranslation: 'ตื่นเต้น' },
+  { word: 'Enough', thaiTranslation: 'เพียงพอ' },
+  { word: 'Enjoy', thaiTranslation: 'เพลิดเพลิน' },
+  { word: 'Explain', thaiTranslation: 'อธิบาย' },
+  { word: 'Entrance', thaiTranslation: 'ทางเข้า' },
+  { word: 'Excuse', thaiTranslation: 'ข้อแก้ตัว, ขอโทษ' },
+  { word: 'Exercise', thaiTranslation: 'ออกกำลังกาย' },
+  { word: 'Expensive', thaiTranslation: 'ราคาแพง' },
+  { word: 'Experience', thaiTranslation: 'ประสบการณ์' },
+
+  // F
+  { word: 'Find', thaiTranslation: 'ค้นหา, พบ' },
+  { word: 'Feel', thaiTranslation: 'รู้สึก' },
+  { word: 'Free', thaiTranslation: 'อิสระ, ว่าง, ฟรี' },
+  { word: 'Fast', thaiTranslation: 'เร็ว' },
+  { word: 'Far', thaiTranslation: 'ไกล' },
+  { word: 'Family', thaiTranslation: 'ครอบครัว' },
+  { word: 'Friend', thaiTranslation: 'เพื่อน' },
+  { word: 'Food', thaiTranslation: 'อาหาร' },
+  { word: 'Future', thaiTranslation: 'อนาคต' },
+  { word: 'Follow', thaiTranslation: 'ตาม, ติดตาม' },
+  { word: 'Forget', thaiTranslation: 'ลืม' },
+  { word: 'Favorite', thaiTranslation: 'ที่ชื่นชอบ' },
+  { word: 'Finger', thaiTranslation: 'นิ้วมือ' },
+  { word: 'Flower', thaiTranslation: 'ดอกไม้' },
+  { word: 'Foreign', thaiTranslation: 'ต่างประเทศ, ต่างชาติ' },
+
+  // G
+  { word: 'Go', thaiTranslation: 'ไป' },
+  { word: 'Get', thaiTranslation: 'ได้รับ, เอา' },
+  { word: 'Give', thaiTranslation: 'ให้' },
+  { word: 'Good', thaiTranslation: 'ดี' },
+  { word: 'Great', thaiTranslation: 'ยอดเยี่ยม, ใหญ่' },
+  { word: 'Garden', thaiTranslation: 'สวน' },
+  { word: 'Game', thaiTranslation: 'เกม, การแข่งขัน' },
+  { word: 'Guest', thaiTranslation: 'แขก, ผู้มาเยือน' },
+  { word: 'Goal', thaiTranslation: 'เป้าหมาย' },
+  { word: 'Group', thaiTranslation: 'กลุ่ม' },
+  { word: 'Ground', thaiTranslation: 'พื้นดิน' },
+  { word: 'Grow', thaiTranslation: 'เติบโต, ปลูก' },
+  { word: 'Guide', thaiTranslation: 'นำทาง, มัคคุเทศก์' },
+  { word: 'Grocery', thaiTranslation: 'ของชำ' },
+  { word: 'Grateful', thaiTranslation: 'รู้สึกขอบคุณ' },
+
+  // H
+  { word: 'Have', thaiTranslation: 'มี' },
+  { word: 'Help', thaiTranslation: 'ช่วยเหลือ' },
+  { word: 'Hear', thaiTranslation: 'ได้ยิน' },
+  { word: 'Happy', thaiTranslation: 'มีความสุข' },
+  { word: 'Home', thaiTranslation: 'บ้าน' },
+  { word: 'High', thaiTranslation: 'สูง' },
+  { word: 'Hard', thaiTranslation: 'ยาก, แข็ง, หนัก' },
+  { word: 'Hold', thaiTranslation: 'ถือ, จับ' },
+  { word: 'Hope', thaiTranslation: 'หวัง, ความหวัง' },
+  { word: 'Hurry', thaiTranslation: 'รีบ, เร่งรีบ' },
+  { word: 'Holiday', thaiTranslation: 'วันหยุด' },
+  { word: 'Hungry', thaiTranslation: 'หิว' },
+  { word: 'Health', thaiTranslation: 'สุขภาพ' },
+  { word: 'Hospital', thaiTranslation: 'โรงพยาบาล' },
+  { word: 'Habit', thaiTranslation: 'นิสัย' },
+
+  // I
+  { word: 'Is', thaiTranslation: 'เป็น, อยู่, คือ' },
+  { word: 'If', thaiTranslation: 'ถ้า' },
+  { word: 'In', thaiTranslation: 'ใน' },
+  { word: 'Idea', thaiTranslation: 'ความคิด' },
+  { word: 'Important', thaiTranslation: 'สำคัญ' },
+  { word: 'Information', thaiTranslation: 'ข้อมูล' },
+  { word: 'Inside', thaiTranslation: 'ข้างใน' },
+  { word: 'Invite', thaiTranslation: 'เชิญ' },
+  { word: 'Issue', thaiTranslation: 'ประเด็น, ปัญหา' },
+  { word: 'Interested', thaiTranslation: 'สนใจ' },
+  { word: 'Imagine', thaiTranslation: 'จินตนาการ' },
+  { word: 'Improve', thaiTranslation: 'ปรับปรุง, ทำให้ดีขึ้น' },
+  { word: 'Include', thaiTranslation: 'รวม, ประกอบด้วย' },
+  { word: 'Instruction', thaiTranslation: 'คำแนะนำ, คำสั่ง' },
+  { word: 'Instead', thaiTranslation: 'แทนที่จะ' },
+
+  // J
+  { word: 'Join', thaiTranslation: 'เข้าร่วม' },
+  { word: 'Jump', thaiTranslation: 'กระโดด' },
+  { word: 'Job', thaiTranslation: 'งาน' },
+  { word: 'Journey', thaiTranslation: 'การเดินทาง' },
+  { word: 'Judge', thaiTranslation: 'ตัดสิน, ผู้พิพากษา' },
+  { word: 'Jacket', thaiTranslation: 'เสื้อแจ็คเก็ต' },
+  { word: 'Jealous', thaiTranslation: 'อิจฉา' },
+  { word: 'Joke', thaiTranslation: 'ตลก, เรื่องตลก' },
+  { word: 'Joy', thaiTranslation: 'ความสุข, ความยินดี' },
+  { word: 'Just', thaiTranslation: 'เพิ่งจะ, อย่างยุติธรรม' },
+  { word: 'Jungle', thaiTranslation: 'ป่าทึบ' },
+  { word: 'Jewelry', thaiTranslation: 'เครื่องประดับ' },
+  { word: 'Junior', thaiTranslation: 'อายุน้อยกว่า, รุ่นน้อง' },
+  { word: 'Junk', thaiTranslation: 'ของไร้ค่า, ขยะ' },
+  { word: 'Justice', thaiTranslation: 'ความยุติธรรม' },
+
+  // K
+  { word: 'Know', thaiTranslation: 'รู้' },
+  { word: 'Keep', thaiTranslation: 'เก็บไว้, รักษาไว้' },
+  { word: 'Kind', thaiTranslation: 'ใจดี, ชนิด' },
+  { word: 'Key', thaiTranslation: 'กุญแจ, สำคัญ' },
+  { word: 'Kick', thaiTranslation: 'เตะ' },
+  { word: 'Kitchen', thaiTranslation: 'ห้องครัว' },
+  { word: 'Knock', thaiTranslation: 'เคาะ' },
+  { word: 'Kid', thaiTranslation: 'เด็ก' },
+  { word: 'King', thaiTranslation: 'พระราชา' },
+  { word: 'Knife', thaiTranslation: 'มีด' },
+  { word: 'Knowledge', thaiTranslation: 'ความรู้' },
+  { word: 'Kilo', thaiTranslation: 'กิโล' },
+  { word: 'Kindly', thaiTranslation: 'อย่างใจดี, กรุณา' },
+  { word: 'Kiss', thaiTranslation: 'จูบ' },
+  { word: 'Knee', thaiTranslation: 'หัวเข่า' },
+
+  // L
+  { word: 'Look', thaiTranslation: 'มอง, ดู' },
+  { word: 'Like', thaiTranslation: 'ชอบ, เหมือน' },
+  { word: 'Live', thaiTranslation: 'อาศัยอยู่, มีชีวิต' },
+  { word: 'Leave', thaiTranslation: 'ออกจาก, ทิ้งไว้' },
+  { word: 'Late', thaiTranslation: 'สาย, ช้า' },
+  { word: 'Listen', thaiTranslation: 'ฟัง' },
+  { word: 'Learn', thaiTranslation: 'เรียนรู้' },
+  { word: 'Letter', thaiTranslation: 'จดหมาย, ตัวอักษร' },
+  { word: 'Light', thaiTranslation: 'แสง, เบา' },
+  { word: 'Lend', thaiTranslation: 'ให้ยืม' },
+  { word: 'Lunch', thaiTranslation: 'อาหารกลางวัน' },
+  { word: 'Language', thaiTranslation: 'ภาษา' },
+  { word: 'Local', thaiTranslation: 'ท้องถิ่น' },
+  { word: 'Lost', thaiTranslation: 'หาย, สูญหาย' },
+  { word: 'Lovely', thaiTranslation: 'น่ารัก, สวยงาม' },
+
+  // M
+  { word: 'Make', thaiTranslation: 'ทำ, สร้าง' },
+  { word: 'Meet', thaiTranslation: 'พบ' },
+  { word: 'Move', thaiTranslation: 'เคลื่อนย้าย' },
+  { word: 'Money', thaiTranslation: 'เงิน' },
+  { word: 'Morning', thaiTranslation: 'ตอนเช้า' },
+  { word: 'Mistake', thaiTranslation: 'ข้อผิดพลาด' },
+  { word: 'Minute', thaiTranslation: 'นาที' },
+  { word: 'Manage', thaiTranslation: 'จัดการ' },
+  { word: 'Market', thaiTranslation: 'ตลาด' },
+  { word: 'Matter', thaiTranslation: 'เรื่อง, สสาร' },
+  { word: 'Meal', thaiTranslation: 'มื้ออาหาร' },
+  { word: 'Memory', thaiTranslation: 'ความจำ, ความทรงจำ' },
+  { word: 'Mirror', thaiTranslation: 'กระจก' },
+  { word: 'Message', thaiTranslation: 'ข้อความ' },
+  { word: 'Music', thaiTranslation: 'ดนตรี' },
+
+  // N
+  { word: 'Need', thaiTranslation: 'ต้องการ' },
+  { word: 'New', thaiTranslation: 'ใหม่' },
+  { word: 'Near', thaiTranslation: 'ใกล้' },
+  { word: 'Never', thaiTranslation: 'ไม่เคย' },
+  { word: 'Next', thaiTranslation: 'ถัดไป, ต่อไป' },
+  { word: 'Noise', thaiTranslation: 'เสียงรบกวน' },
+  { word: 'Name', thaiTranslation: 'ชื่อ' },
+  { word: 'Night', thaiTranslation: 'กลางคืน' },
+  { word: 'Note', thaiTranslation: 'บันทึก, โน้ต' },
+  { word: 'Normal', thaiTranslation: 'ปกติ, ธรรมดา' },
+  { word: 'Nature', thaiTranslation: 'ธรรมชาติ' },
+  { word: 'Neighbor', thaiTranslation: 'เพื่อนบ้าน' },
+  { word: 'Necessary', thaiTranslation: 'จำเป็น' },
+  { word: 'Newspaper', thaiTranslation: 'หนังสือพิมพ์' },
+  { word: 'Nervous', thaiTranslation: 'ประหม่า, กังวล' },
+
+  // O
+  { word: 'Open', thaiTranslation: 'เปิด' },
+  { word: 'Order', thaiTranslation: 'สั่ง, ลำดับ' },
+  { word: 'On', thaiTranslation: 'บน, เปิด (เครื่องใช้ไฟฟ้า)' },
+  { word: 'Off', thaiTranslation: 'ปิด (เครื่องใช้ไฟฟ้า)' },
+  { word: 'Only', thaiTranslation: 'เพียงแค่, เท่านั้น' },
+  { word: 'Outside', thaiTranslation: 'ข้างนอก' },
+  { word: 'Office', thaiTranslation: 'สำนักงาน' },
+  { word: 'Old', thaiTranslation: 'เก่า, แก่' },
+  { word: 'Often', thaiTranslation: 'บ่อยครั้ง' },
+  { word: 'Opportunity', thaiTranslation: 'โอกาส' },
+  { word: 'Owner', thaiTranslation: 'เจ้าของ' },
+  { word: 'Original', thaiTranslation: 'ต้นฉบับ, ดั้งเดิม' },
+  { word: 'Over', thaiTranslation: 'เหนือ, จบลง' },
+  { word: 'Opinion', thaiTranslation: 'ความคิดเห็น' },
+  { word: 'Organization', thaiTranslation: 'องค์กร' },
+
+  // P
+  { word: 'Pay', thaiTranslation: 'จ่ายเงิน' },
+  { word: 'Put', thaiTranslation: 'วาง' },
+  { word: 'Play', thaiTranslation: 'เล่น' },
+  { word: 'Pass', thaiTranslation: 'ผ่าน' },
+  { word: 'Place', thaiTranslation: 'สถานที่, วาง' },
+  { word: 'Problem', thaiTranslation: 'ปัญหา' },
+  { word: 'Party', thaiTranslation: 'งานเลี้ยง, พรรค' },
+  { word: 'Paper', thaiTranslation: 'กระดาษ' },
+  { word: 'People', thaiTranslation: 'ผู้คน' },
+  { word: 'Phone', thaiTranslation: 'โทรศัพท์' },
+  { word: 'Price', thaiTranslation: 'ราคา' },
+  { word: 'Police', thaiTranslation: 'ตำรวจ' },
+  { word: 'Possible', thaiTranslation: 'เป็นไปได้' },
+  { word: 'Practice', thaiTranslation: 'ฝึกฝน, การปฏิบัติ' },
+  { word: 'Present', thaiTranslation: 'ของขวัญ, ปัจจุบัน, นำเสนอ' },
+
+  // Q
+  { word: 'Quick', thaiTranslation: 'เร็ว, ฉับไว' },
+  { word: 'Question', thaiTranslation: 'คำถาม' },
+  { word: 'Quiet', thaiTranslation: 'เงียบ' },
+  { word: 'Quality', thaiTranslation: 'คุณภาพ' },
+  { word: 'Quarter', thaiTranslation: 'หนึ่งในสี่, ไตรมาส' },
+  { word: 'Queen', thaiTranslation: 'ราชินี' },
+  { word: 'Quote', thaiTranslation: 'อ้างอิง, คำพูด' },
+  { word: 'Quit', thaiTranslation: 'เลิก, ออก' },
+  { word: 'Queue', thaiTranslation: 'คิว, แถว' },
+  { word: 'Query', thaiTranslation: 'สอบถาม' },
+  { word: 'Quantity', thaiTranslation: 'ปริมาณ' },
+  { word: 'Quickly', thaiTranslation: 'อย่างรวดเร็ว' },
+  { word: 'Qualified', thaiTranslation: 'มีคุณสมบัติ' },
+  { word: 'Quarrel', thaiTranslation: 'ทะเลาะ' },
+  { word: 'Quiz', thaiTranslation: 'แบบทดสอบสั้นๆ' },
+
+  // R
+  { word: 'Read', thaiTranslation: 'อ่าน' },
+  { word: 'Run', thaiTranslation: 'วิ่ง' },
+  { word: 'Room', thaiTranslation: 'ห้อง' },
+  { word: 'Rest', thaiTranslation: 'พักผ่อน' },
+  { word: 'Ready', thaiTranslation: 'พร้อม' },
+  { word: 'Rain', thaiTranslation: 'ฝนตก, ฝน' },
+  { word: 'Receive', thaiTranslation: 'ได้รับ' },
+  { word: 'Remember', thaiTranslation: 'จำ' },
+  { word: 'Report', thaiTranslation: 'รายงาน' },
+  { word: 'Reply', thaiTranslation: 'ตอบกลับ' },
+  { word: 'Result', thaiTranslation: 'ผลลัพธ์' },
+  { word: 'Right', thaiTranslation: 'ถูกต้อง, ขวา, สิทธิ' },
+  { word: 'Road', thaiTranslation: 'ถนน' },
+  { word: 'Routine', thaiTranslation: 'กิจวัตร' },
+  { word: 'Respect', thaiTranslation: 'เคารพ' },
+
+  // S
+  { word: 'Say', thaiTranslation: 'พูด' },
+  { word: 'See', thaiTranslation: 'เห็น' },
+  { word: 'Start', thaiTranslation: 'เริ่ม' },
+  { word: 'Stop', thaiTranslation: 'หยุด' },
+  { word: 'Sit', thaiTranslation: 'นั่ง' },
+  { word: 'Sleep', thaiTranslation: 'นอน' },
+  { word: 'Small', thaiTranslation: 'เล็ก' },
+  { word: 'Shop', thaiTranslation: 'ร้านค้า, ซื้อของ' },
+  { word: 'School', thaiTranslation: 'โรงเรียน' },
+  { word: 'Show', thaiTranslation: 'แสดง' },
+  { word: 'Service', thaiTranslation: 'บริการ' },
+  { word: 'Special', thaiTranslation: 'พิเศษ' },
+  { word: 'Street', thaiTranslation: 'ถนน' },
+  { word: 'Suggest', thaiTranslation: 'แนะนำ' },
+  { word: 'Sure', thaiTranslation: 'แน่นอน' },
+
+  // T
+  { word: 'Talk', thaiTranslation: 'พูดคุย' },
+  { word: 'Take', thaiTranslation: 'เอา, นำไป' },
+  { word: 'Tell', thaiTranslation: 'บอก' },
+  { word: 'Think', thaiTranslation: 'คิด' },
+  { word: 'Time', thaiTranslation: 'เวลา' },
+  { word: 'Today', thaiTranslation: 'วันนี้' },
+  { word: 'Together', thaiTranslation: 'ด้วยกัน' },
+  { word: 'Travel', thaiTranslation: 'ท่องเที่ยว' },
+  { word: 'Try', thaiTranslation: 'พยายาม, ลอง' },
+  { word: 'Turn', thaiTranslation: 'หมุน, เลี้ยว' },
+  { word: 'Teacher', thaiTranslation: 'ครู' },
+  { word: 'Ticket', thaiTranslation: 'ตั๋ว' },
+  { word: 'Total', thaiTranslation: 'ยอดรวม, ทั้งหมด' },
+  { word: 'Train', thaiTranslation: 'รถไฟ, ฝึกฝน' },
+  { word: 'Truth', thaiTranslation: 'ความจริง' },
+
+  // U
+  { word: 'Use', thaiTranslation: 'ใช้' },
+  { word: 'Under', thaiTranslation: 'ใต้, ข้างล่าง' },
+  { word: 'Up', thaiTranslation: 'ขึ้น, ข้างบน' },
+  { word: 'Understand', thaiTranslation: 'เข้าใจ' },
+  { word: 'Until', thaiTranslation: 'จนกระทั่ง' },
+  { word: 'Usually', thaiTranslation: 'โดยปกติ' },
+  { word: 'Urgent', thaiTranslation: 'ด่วน, เร่งด่วน' },
+  { word: 'Unusual', thaiTranslation: 'ไม่ธรรมดา, ผิดปกติ' },
+  { word: 'Update', thaiTranslation: 'ปรับปรุงให้ทันสมัย' },
+  { word: 'Useful', thaiTranslation: 'มีประโยชน์' },
+  { word: 'Unload', thaiTranslation: 'ขนของลง' },
+  { word: 'Unit', thaiTranslation: 'หน่วย' },
+  { word: 'Unfair', thaiTranslation: 'ไม่ยุติธรรม' },
+  { word: 'Uniform', thaiTranslation: 'เครื่องแบบ' },
+  { word: 'Unlock', thaiTranslation: 'ปลดล็อก' },
+
+  // V
+  { word: 'Visit', thaiTranslation: 'เยี่ยมชม' },
+  { word: 'View', thaiTranslation: 'มุมมอง, ทิวทัศน์' },
+  { word: 'Voice', thaiTranslation: 'เสียง (คน)' },
+  { word: 'Value', thaiTranslation: 'มูลค่า, คุณค่า' },
+  { word: 'Vacation', thaiTranslation: 'วันหยุดพักผ่อน' },
+  { word: 'Various', thaiTranslation: 'หลากหลาย' },
+  { word: 'Vegetable', thaiTranslation: 'ผัก' },
+  { word: 'Vehicle', thaiTranslation: 'ยานพาหนะ' },
+  { word: 'Village', thaiTranslation: 'หมู่บ้าน' },
+  { word: 'Volume', thaiTranslation: 'ปริมาณ, ระดับเสียง' },
+  { word: 'Vote', thaiTranslation: 'โหวต, ลงคะแนนเสียง' },
+  { word: 'Vague', thaiTranslation: 'คลุมเครือ, ไม่ชัดเจน' },
+  { word: 'Validate', thaiTranslation: 'ตรวจสอบความถูกต้อง' },
+  { word: 'Variety', thaiTranslation: 'ความหลากหลาย' },
+  { word: 'Violent', thaiTranslation: 'รุนแรง' },
+
+  // X & Ex
+  { word: 'X-ray', thaiTranslation: 'เอ็กซ์เรย์' },
+  { word: 'Xylophone', thaiTranslation: 'ระนาดฝรั่ง' },
+  { word: 'Xenophobia', thaiTranslation: 'อาการหวาดกลัวคนต่างชาติ' },
+  { word: 'Xmas', thaiTranslation: 'คริสต์มาส (ใช้แทน Christmas)' },
+  { word: 'Xerox', thaiTranslation: 'เครื่องถ่ายเอกสาร (ชื่อทางการค้า)' },
+  { word: 'Exist', thaiTranslation: 'มีอยู่', note: 'Ex- word' },
+  { word: 'Extra', thaiTranslation: 'พิเศษ, เพิ่มเติม', note: 'Ex- word' },
+  { word: 'Exact', thaiTranslation: 'แน่นอน, ถูกต้อง', note: 'Ex- word' },
+  { word: 'Examine', thaiTranslation: 'ตรวจสอบ', note: 'Ex- word' },
+  { word: 'Exchange', thaiTranslation: 'แลกเปลี่ยน', note: 'Ex- word' },
+  { word: 'Expand', thaiTranslation: 'ขยาย', note: 'Ex- word' },
+  { word: 'Expect', thaiTranslation: 'คาดหวัง', note: 'Ex- word' },
+
+  // Y
+  { word: 'Yes', thaiTranslation: 'ใช่' },
+  { word: 'Year', thaiTranslation: 'ปี' },
+  { word: 'You', thaiTranslation: 'คุณ, เธอ' },
+  { word: 'Your', thaiTranslation: 'ของคุณ, ของเธอ' },
+  { word: 'Yesterday', thaiTranslation: 'เมื่อวานนี้' },
+  { word: 'Young', thaiTranslation: 'อายุน้อย, หนุ่มสาว' },
+  { word: 'Yellow', thaiTranslation: 'สีเหลือง' },
+  { word: 'Yawn', thaiTranslation: 'หาว' },
+  { word: 'Yogurt', thaiTranslation: 'โยเกิร์ต' },
+  { word: 'Yell', thaiTranslation: 'ตะโกน' },
+  { word: 'Yard', thaiTranslation: 'สนามหญ้า, ลาน, หลา' },
+  { word: 'Yield', thaiTranslation: 'ให้ผลผลิต, ยอมให้' },
+  { word: 'Yet', thaiTranslation: 'ยัง (ใช้กับประโยคปฏิเสธหรือคำถาม)' },
+  { word: 'Yours', thaiTranslation: 'ของคุณ (สรรพนาม)' },
+  { word: 'Youth', thaiTranslation: 'วัยหนุ่มสาว' },
+
+  // Z
+  { word: 'Zero', thaiTranslation: 'ศูนย์' },
+  { word: 'Zoo', thaiTranslation: 'สวนสัตว์' },
+  { word: 'Zone', thaiTranslation: 'เขต, โซน' },
+  { word: 'Zip', thaiTranslation: 'รูดซิป' },
+  { word: 'Zesty', thaiTranslation: 'รสจัดจ้าน, มีชีวิตชีวา' },
+  { word: 'Zillion', thaiTranslation: 'จำนวนมหาศาล (จำนวนที่ไม่มีที่สิ้นสุด)' },
+  { word: 'Zoom', thaiTranslation: 'ซูม, เคลื่อนที่อย่างรวดเร็ว' },
+  { word: 'Zigzag', thaiTranslation: 'ซิกแซก' },
+  { word: 'Zealous', thaiTranslation: 'กระตือรือร้น, แรงกล้า' },
+  { word: 'Zenith', thaiTranslation: 'จุดสูงสุด, จุดสุดยอด' },
+  { word: 'Zodiac', thaiTranslation: 'จักรราศี' },
+  { word: 'Zucchini', thaiTranslation: 'ซุกกินี (พืชชนิดหนึ่ง)' },
+  { word: 'Zephyr', thaiTranslation: 'ลมอ่อนๆ' },
+  { word: 'Zinc', thaiTranslation: 'สังกะสี' },
+  { word: 'Zany', thaiTranslation: 'ตลก, แปลกประหลาด' },
+];
+
+// Deduplicate defensively and hydrate every entry into the full schema
+const seen = new Set<string>();
+export const VOCAB_LIST: VocabEntry[] = RAW_VOCAB.filter((item) => {
+  const key = item.word.trim().toLowerCase();
+  if (seen.has(key)) return false;
+  seen.add(key);
+  return true;
+}).map((item) => {
+  const clue = ALL_CLUES[item.word];
+  return {
+    word: item.word,
+    thaiTranslation: item.thaiTranslation,
+    partOfSpeech: clue?.partOfSpeech ?? 'Word',
+    englishDefinition: clue?.englishDefinition ?? `An English vocabulary word meaning "${item.thaiTranslation}".`,
+    thaiDefinition: clue?.thaiDefinition ?? `คำศัพท์ภาษาอังกฤษในชุดบทเรียนนี้`,
+    exampleSentence: clue?.exampleSentence ?? `Try using ${item.word} in a sentence.`,
+    exampleThai: clue?.exampleThai ?? `ลองนำคำว่า ${item.word} ไปใช้ในประโยค`,
+    ...(item.note ? { note: item.note } : {}),
+  };
+});
+
+/**
+ * Picks `count` unique randomized entries from the full vocabulary bank using Fisher-Yates shuffle.
+ */
+export function pickRandomSessionWords(count = 10): VocabEntry[] {
+  const pool = [...VOCAB_LIST];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, Math.min(count, pool.length));
+}
